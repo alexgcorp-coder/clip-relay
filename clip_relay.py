@@ -13,6 +13,7 @@ import json
 import math
 import subprocess
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -66,9 +67,11 @@ def guard(output, inputs):
 # --- prompts ---------------------------------------------------------------
 
 def build_prompts(story):
-    scenes = story.get("scenes")
+    scenes = story.get("scenes") if isinstance(story, dict) else None
     if not scenes:
         die("the story file has no scenes")
+    if not isinstance(scenes, list) or not all(isinstance(s, dict) for s in scenes):
+        die('scenes must be a list like [{"action": "..."}]. See examples/bakery.json')
     seconds = story.get("seconds", 10)
     per_chat = story.get("clips_per_chat", 4)
     if not isinstance(per_chat, int) or per_chat < 1:
@@ -106,8 +109,9 @@ def cmd_prompts(args):
         die(f"file not found: {args.story}")
     except json.JSONDecodeError as error:
         die(f"{args.story} is not valid JSON (line {error.lineno}): {error.msg}")
+    prompts = build_prompts(story)
     page = [f"# {story.get('title', 'Prompts')}", ""]
-    for p in build_prompts(story):
+    for p in prompts:
         if p["new_chat"]:
             page += [f"## Chat {p['chat']}", ""]
             if p["chat"] > 1:
@@ -142,15 +146,17 @@ def join_filter(clips, fade):
     width, height = (n - n % 2 for n in (clips[0]["width"], clips[0]["height"]))
     parts = []
     for i, c in enumerate(clips):
+        # A clip starts on the last frame of the one before: skip it, or it shows twice.
+        skip = 1 if i and not fade else 0
         parts.append(
             f"[{i}:v:0]scale={width}:{height}:force_original_aspect_ratio=decrease,"
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={clips[0]['fps']},"
-            f"format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v{i}]"
+            f"trim=start_frame={skip},format=yuv420p,settb=AVTB,setpts=PTS-STARTPTS[v{i}]"
         )
         sound = f"[{i}:a:0]" if c["audio"] else "anullsrc=r=48000:cl=stereo,"
         parts.append(
             f"{sound}aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
-            f"apad,atrim=0:{c['length']:.4f},asetpts=PTS-STARTPTS[a{i}]"
+            f"apad,atrim={float(skip / Fraction(clips[0]['fps'])):.4f}:{c['length']:.4f},asetpts=PTS-STARTPTS[a{i}]"
         )
     if not fade or len(clips) == 1:
         parts.append("".join(f"[v{i}][a{i}]" for i in range(len(clips))) + f"concat=n={len(clips)}:v=1:a=1[v][a]")
@@ -172,6 +178,8 @@ def cmd_join(args):
     if args.fade and min(c["length"] for c in clips) <= args.fade * 2:
         die("the fade is too long for the shortest clip")
     output = guard(args.output, args.clips)
+    if output.exists():
+        die(f"{output} already exists. Pick another name.")
     inputs = [part for c in args.clips for part in ("-i", c)]
     ffmpeg(*inputs, "-filter_complex", join_filter(clips, args.fade), "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",

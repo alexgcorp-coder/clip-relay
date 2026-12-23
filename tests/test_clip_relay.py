@@ -61,6 +61,21 @@ class Relay(unittest.TestCase):
         self.assertNotEqual(cli("join", a, a, "-o", a).returncode, 0)
         self.assertEqual(a.read_bytes(), before)
 
+    def test_join_never_overwrites_an_older_film(self):
+        a = make(self.dir / "a.mp4", "red")
+        film = make(self.dir / "film.mp4", "blue")
+        before = film.read_bytes()
+        self.assertNotEqual(cli("join", a, a, "-o", film).returncode, 0)
+        self.assertEqual(film.read_bytes(), before)
+
+    def test_join_drops_the_repeated_frame(self):
+        a = make(self.dir / "a.mp4", "red")
+        out = self.dir / "out.mp4"
+        self.assertEqual(cli("join", a, a, a, "-o", out).returncode, 0)
+        frames = cr.run("ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+                        "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0", out)
+        self.assertEqual(int(frames.strip().strip(",")), 3 * 48 - 2)
+
     def test_sheet(self):
         a = make(self.dir / "a.mp4", "red", 3)
         self.assertEqual(cli("sheet", a).returncode, 0)
@@ -80,7 +95,11 @@ class Relay(unittest.TestCase):
     def test_clear_errors(self):
         bad = self.dir / "bad.json"
         bad.write_text("{")
-        for args in (("prompts", bad), ("prompts", self.dir / "none.json"), ("last-frame", self.dir / "none.mp4")):
+        shape = self.dir / "shape.json"
+        shape.write_text('{"scenes": ["a boat"]}')
+        listed = self.dir / "list.json"
+        listed.write_text('["a boat"]')
+        for args in (("prompts", bad), ("prompts", shape), ("prompts", listed), ("prompts", self.dir / "none.json"), ("last-frame", self.dir / "none.mp4")):
             done = cli(*args)
             self.assertNotEqual(done.returncode, 0)
             self.assertNotIn("Traceback", done.stderr)

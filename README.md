@@ -2,64 +2,52 @@
 
 # Clip Relay
 
-Video generators make short clips. Clip Relay helps you turn those clips into one longer video that keeps moving: the last picture of one clip becomes the first picture of the next.
+AI video tools make short clips. Clip Relay turns your story into one longer video that keeps moving: the last picture of one clip becomes the first picture of the next.
 
-You write the story and press Generate in the video tool you already use. Clip Relay writes the prompts, saves the last frame and joins the clips on your own computer. It works from the terminal, or as a skill for Google Antigravity, Claude Code and other agents that read `SKILL.md`.
+It is a skill for AI agents. It works best in Google Antigravity, where the agent can run Gemini for you in the built-in browser. You can also use it with Claude Code, Codex or by hand.
 
 ![A small boat follows a golden star from night to day and back to night](docs/demo.gif)
 
 *Three clips joined with `clip_relay.py join`. The scene is drawn in code for this demo.*
 
+## How it works
+
+```text
+Your story
+   |
+Batch 1:  clip 1 > clip 2 > clip 3 > clip 4   (about 41 seconds)
+   |      last frame
+Batch 2:  clip 5 > clip 6 > clip 7 > clip 8
+   |
+Joined into one film
+```
+
+| Step | Who | What happens |
+|---|---|---|
+| 1. Story | You | Tell the agent your story |
+| 2. Prompts | Agent | Writes one prompt per scene |
+| 3. Sign in | You | Sign in to Gemini in Antigravity's built-in browser |
+| 4. Notebook | Agent | Makes a notebook with a general description of the film |
+| 5. Pictures | **You, by hand** | Upload your pictures in the Gemini chat box |
+| 6. Clips | Agent | Makes 4 clips, one after another. Each continues from the one before |
+| 7. Download | **You, by hand** | Download the last video. It holds all 4 clips |
+| 8. Last frame | Agent, then **you** | The agent saves the last frame. You upload it to start the next batch |
+| 9. Join | Agent | Joins the batches into one MP4 and checks the order |
+
+Repeat steps 6 to 8 until your story is finished.
+
+**Why by hand?** In our tests, Antigravity could not upload pictures to Gemini or save downloads from it. If the download does not work in the built-in browser, open the same chat in your normal browser and download it there.
+
 ## What you need
 
+- [Google Antigravity](https://antigravity.google), or another agent that reads `SKILL.md`
+- A Gemini plan that can make videos, such as Google AI Pro or higher
 - Python 3.9 or newer
 - [FFmpeg](https://ffmpeg.org/download.html)
-- Any video generator that can start from a picture or continue a video
 
-There is nothing else to install. The script has no accounts and sends nothing over the internet.
+The script itself has no accounts and sends nothing over the internet.
 
-## Try it
-
-```bash
-git clone https://github.com/alexgcorp-coder/clip-relay.git
-cd clip-relay
-python3 clip_relay.py prompts examples/bakery.json
-```
-
-On Windows, type `python` instead of `python3`.
-
-You get one prompt per scene, grouped by chat, ready to copy. The full steps:
-
-**1. Write your story.** Copy [`examples/bakery.json`](examples/bakery.json) and change it. Every scene needs an `action`. Add `ends_on` too, because the next clip starts from that picture.
-
-**2. Make the prompts.**
-
-```bash
-python3 clip_relay.py prompts my-story.json -o prompts.md
-```
-
-**3. Generate the first chat.** Paste the prompts one at a time and wait for each video to finish.
-
-**4. Download.** Some tools give you the whole video so far each time. Then you only need the last video of each chat. If your tool gives separate clips, download all of them.
-
-**5. Save the last frame.** Attach this picture at the start of the next chat, then carry on.
-
-```bash
-python3 clip_relay.py last-frame chat1.mp4
-```
-
-**6. Join and check.**
-
-```bash
-python3 clip_relay.py join chat1.mp4 chat2.mp4 -o film.mp4
-python3 clip_relay.py sheet film.mp4
-```
-
-`sheet` makes one picture with a frame for every second, so you can spot a scene in the wrong order quickly. Watch the film with sound as well.
-
-![Nine frames of the demo, one for each second](docs/sheet.png)
-
-## Use it with an agent
+## Install
 
 Clone the repo into the skills folder of your agent:
 
@@ -68,9 +56,24 @@ Clone the repo into the skills folder of your agent:
 | Google Antigravity | `git clone https://github.com/alexgcorp-coder/clip-relay.git ~/.agents/skills/clip-relay` |
 | Claude Code | `git clone https://github.com/alexgcorp-coder/clip-relay.git ~/.claude/skills/clip-relay` |
 
-Then ask in plain words, for example: *"Use clip-relay to turn this story into prompts"* or *"Here is chat1.mp4, get the last frame for the next chat."*
+Then ask in plain words, for example: *"Use clip-relay to make a film from this story"* or *"Here is batch1.mp4, get the last frame for the next batch."*
 
-The agent prepares prompts and works with your files. You stay in charge of the video website: you press Generate, spend the credits and download the clips. This is on purpose, since many video tools limit automated use.
+You can write the story and prompts in Claude Code or Codex, and let Antigravity make the clips.
+
+## Use it by hand
+
+No agent needed. Copy [`examples/bakery.json`](examples/bakery.json), change the story, then:
+
+```bash
+python3 clip_relay.py prompts my-story.json -o prompts.md
+python3 clip_relay.py last-frame batch1.mp4
+python3 clip_relay.py join batch1.mp4 batch2.mp4 -o film.mp4
+python3 clip_relay.py sheet film.mp4
+```
+
+Paste the prompts into your video tool one at a time. `sheet` makes one picture with a frame for every second, so you can spot a scene in the wrong order. On Windows, type `python` instead of `python3`.
+
+![Nine frames of the demo, one for each second](docs/sheet.png)
 
 ## Story file
 
@@ -99,7 +102,9 @@ Why 4 clips per chat? In our own tests with the Gemini app in December 2026, a v
 - Colours, faces and voices can still drift between clips. This method makes it less obvious, but cannot remove it.
 - `join` uses the size and frame rate of the first clip. Other shapes get black bars.
 - Clips without sound are joined with silence.
-- Follow the rules of your video tool, and of the platform where you post.
+- `join` skips the first frame of every clip after the first, because it repeats the last frame before it. With `--fade` nothing is skipped.
+- `join` never replaces a film that already exists.
+- Video tools can limit automated use. Check the rules of your tool before you let an agent run it, or paste the prompts by hand. Follow the rules of the platform where you post, too.
 
 ## Tests
 
