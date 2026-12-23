@@ -1,0 +1,35 @@
+{
+  "title": "The first loaf of the day",
+  "aspect": "9:16",
+  "seconds": 10,
+  "clips_per_chat": 4,
+  "style": "realistic, handheld camera, warm early morning light, natural sound",
+  "keep": "Mara, a baker in her fifties, grey hair tied back, blue linen apron, small stone bakery with one wooden door",
+  "avoid": "on-screen text, logos, extra people",
+  "scenes": [
+    {
+      "action": "The street is still dark. Mara unlocks the wooden door and turns on the light. The camera follows her inside.",
+      "voice": "Four in the morning. The street is still asleep.",
+      "ends_on": "Mara stands at the wooden table, both hands on a bowl of dough, almost still."
+    },
+    {
+      "action": "She tips the dough onto the table, folds it and shapes one round loaf. Flour hangs in the light.",
+      "voice": "Same table, same flour, twenty years.",
+      "ends_on": "Close view of the finished round loaf on the table, camera still."
+    },
+    {
+      "action": "She scores the loaf with one cut and slides it into the oven. The glow of the oven lights her face.",
+      "ends_on": "The closed oven door, orange light behind the glass."
+    },
+    {
+      "action": "She opens the oven, takes out the golden loaf and taps the bottom. She listens and smiles.",
+      "voice": "You can hear when it is ready.",
+      "ends_on": "Mara holds the loaf in a cloth near the window, looking at the street."
+    },
+    {
+      "action": "Daylight now. She puts the loaf in the window and turns the sign on the door. The first customer's shadow crosses the glass.",
+      "voice": "Good morning.",
+      "ends_on": "The loaf in the window, sunlight on the crust, camera still."
+    }
+  ]
+}
