@@ -30,7 +30,7 @@ No built-in browser? The person pastes the prompts by hand. All other steps stay
 
 ## Steps
 
-1. **Story file.** Put the story in JSON, in the format of `examples/bakery.json`. One `action` per scene, with only as much as fits in one clip. Write an `ends_on` for every scene: a sharp, calm picture that the next scene can start from. Put fixed details of people and places in `keep`.
+1. **Story file.** Put the story in JSON, in the format of `examples/bakery.json`. One `action` per scene, with only as much as fits in one clip. Write an `ends_on` for every scene: a sharp, calm picture that the next scene can start from. Put fixed details of people and places in `keep`. If the place, season or light changes between scenes, write in `carry` what stays and what changes: it replaces the standard "keep the same place and light" line.
 2. **Prompts.** Run `prompts story.json -o prompts.md`. Show the person the scenes and the number of clips.
 3. **Notebook.** Open Gemini in the built-in browser and let the person sign in. Make a new notebook named after the film. Add a short general description: the story, the style, and what must stay the same.
 4. **Pictures.** If the film uses pictures of people, places or products, the person uploads them in the chat box.

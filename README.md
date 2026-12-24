@@ -86,6 +86,7 @@ Paste the prompts into your video tool one at a time. `sheet` makes one picture 
 | `clips_per_chat` | How many clips to make before starting a new chat | `4` |
 | `style` | Look, camera and light, repeated in every prompt | Left out |
 | `keep` | People and places that must not change | Left out |
+| `carry` | What stays and what changes from scene to scene | "Keep the same people, place, light, colours and voice." |
 | `avoid` | Things that should not appear | Left out |
 
 Why 4 clips per chat? In our own tests with the Gemini app in December 2026, a video could be continued up to about 41 seconds in one chat, and later clips lost scenes from the middle. Your tool may be different, so change the number.

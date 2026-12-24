@@ -87,7 +87,7 @@ def build_prompts(story):
         elif i:
             lines.append("Continue from the exact last frame of the previous video in this chat.")
         if i:
-            lines.append("Keep the same people, place, light, colours and voice.")
+            lines.append(story.get("carry") or "Keep the same people, place, light, colours and voice.")
         if story.get("style"):
             lines.append(f"Style: {story['style']}")
         if story.get("keep"):
@@ -98,7 +98,7 @@ def build_prompts(story):
         lines.append(f"Last second: {scene.get('ends_on') or 'hold a calm, sharp picture with little movement.'}")
         if story.get("avoid"):
             lines.append(f"Do not show: {story['avoid']}")
-        out.append({"scene": i + 1, "chat": i // per_chat + 1, "new_chat": first_in_chat, "text": "\n".join(lines)})
+        out.append({"scene": i + 1, "chat": i // per_chat + 1, "new_chat": first_in_chat, "text": " ".join(" ".join(s if s.rstrip().endswith((".", "!", "?", '"')) else s.rstrip() + "." for s in lines).split())})
     return out
 
 
